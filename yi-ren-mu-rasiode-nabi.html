@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>楽天お得ナビ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f7f3ee; --surface:#ffffff; --surface2:#fff6ec; --ink:#1e1a17; --muted:#6f655c; --line:#e8ddd2;
+--red:#bf0000; --red-dark:#8f0000; --red-soft:#fdecec; --gold:#b7791f; --gold-soft:#fdf3d7;
+--teal:#0f766e; --teal-soft:#e6f4f1; --star:#e8a100;
+--radius:18px; --shadow:0 10px 28px rgba(60,30,0,.08);
+}
+@media (prefers-color-scheme: dark){
+:root{ --bg:#171310; --surface:#221d19; --surface2:#2a211a; --ink:#f5efe8; --muted:#b8aa9d; --line:#3a322b; --red-soft:#3d1a1a; --gold-soft:#3a2f14; --teal-soft:#12302c; --shadow:0 10px 28px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 56px}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+button{font-family:inherit;cursor:pointer}
+
+/* Header */
+.hero{padding:28px 4px 6px}
+.hero .kicker{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:700;letter-spacing:.08em;padding:5px 10px;border-radius:999px}
+.hero h1{font-family:"Noto Serif JP",serif;font-size:34px;line-height:1.2;margin:14px 0 8px;font-weight:900}
+.hero h1 .accent{color:var(--red)}
+.hero p{margin:0;color:var(--muted);font-size:14px;max-width:56ch}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero-meta span{font-size:12px;font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 11px}
+
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:14px;box-shadow:var(--shadow)}
+.card h2{font-size:19px;margin:0 0 4px;line-height:1.35}
+.card h3{font-size:16px;margin:0 0 6px}
+.sub{color:var(--muted);font-size:13px;margin:0}
+.label{font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--red)}
+
+/* Sale hero */
+.sale{background:linear-gradient(135deg,#bf0000,#8f0000);color:#fff;border:none;overflow:hidden;position:relative}
+.sale .label{color:#ffd9d9}
+.sale h2{font-size:24px;color:#fff}
+.sale .period{font-weight:900;font-size:15px;background:rgba(255,255,255,.16);display:inline-block;padding:6px 12px;border-radius:999px;margin-top:8px}
+.sale.next50-sale{background:linear-gradient(135deg,#b7791f,#8a5a12)}
+.sale.next50-sale .label{color:#ffe9b8}
+.countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.countdown div{background:rgba(0,0,0,.22);border-radius:12px;padding:10px 4px;text-align:center}
+.countdown b{display:block;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.countdown span{font-size:11px;opacity:.85;font-weight:700}
+.sale-note{font-size:12.5px;opacity:.92;margin:12px 0 0}
+
+/* Next day */
+.nextday{display:flex;gap:14px;align-items:center}
+.nextday .big{flex:0 0 auto;width:96px;min-height:92px;padding:8px 4px;border-radius:16px;background:var(--gold-soft);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.nextday .big b{font-size:30px;line-height:1;color:var(--gold)}
+.nextday .big span{font-size:10px;text-align:center;line-height:1.3;font-weight:900;color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}
+.chip.hot{background:var(--gold);border-color:var(--gold);color:#fff}
+.chip.sale{background:var(--red-soft);border-color:#f3c2c2;color:var(--red)}
+
+/* Calendar */
+.cal-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cal-badge{background:var(--red-soft);color:var(--red);font-size:12px;font-weight:900;border-radius:999px;padding:4px 10px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px;text-align:center}
+.cal-grid .dow{font-size:11px;font-weight:900;color:var(--muted);padding:4px 0}
+.cal-grid .day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;font-size:13.5px;font-weight:700;background:var(--surface2);border:1px solid transparent;font-variant-numeric:tabular-nums}
+.cal-grid .day.empty{background:transparent}
+.cal-grid .day small{font-size:8.5px;font-weight:900;line-height:1}
+.cal-grid .day.is-sale{background:var(--red);color:#fff}
+.cal-grid .day.is-sale small{color:#ffd9d9}
+.cal-grid .day.is-50{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+.cal-grid .day.is-today{outline:2px solid var(--ink);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* Counter */
+.counter-top{display:flex;align-items:baseline;gap:8px}
+.counter-top b{font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:14px 0 6px}
+.dot{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:var(--surface);padding:0;min-height:0;font-size:11px;font-weight:900;color:var(--muted)}
+.dot.on{background:var(--red);border-color:var(--red);color:#fff}
+.progress{height:10px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--red);width:0%;transition:width.25s}
+.counter-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{border-radius:999px;padding:10px 18px;font-weight:900;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn:active{transform:scale(.98)}
+.counter-msg{font-weight:700;font-size:14px;margin:10px 0 0}
+
+/* Products */
+.pr-note{font-size:12px;color:var(--muted);background:var(--surface2);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:14px}
+.product{display:flex;flex-direction:column;gap:8px}
+.product .top{display:flex;gap:12px;align-items:flex-start}
+.avatar{flex:0 0 auto;width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.avatar.a{background:#e8f0fe}.avatar.b{background:#fff1d6}.avatar.c{background:#e6f4f1}
+.pr{font-size:10px;font-weight:900;letter-spacing:.08em;background:var(--ink);color:var(--bg);border-radius:4px;padding:2px 6px;vertical-align:2px;margin-right:6px}
+.cat{font-size:11px;font-weight:900;color:var(--red)}
+.product h3{font-size:17px}
+.product p{margin:0;font-size:13.5px;color:var(--muted)}
+.buy{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--red);color:#fff;text-decoration:none;font-weight:900;font-size:14.5px;border-radius:999px;padding:12px 18px;min-height:48px;margin-top:4px}
+.buy:hover{background:var(--red-dark)}
+.points{margin:0;padding-left:18px;font-size:13.5px}
+.points li{margin:5px 0}
+
+/* ROOM banner */
+.room{background:linear-gradient(135deg,#221d19,#3a2c1c);color:#fff;border:none}
+.room .label{color:#ffd98a}
+.room h2{color:#fff}
+.room p{color:#e9ded0;font-size:13.5px;margin:0}
+.room .buy{background:var(--gold);color:#fff;margin-top:12px}
+.room .buy:hover{background:#9a6718}
+
+/* Catalog */
+.catalog-cat{font-size:13px;font-weight:900;color:var(--gold);letter-spacing:.04em;margin:18px 0 4px}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.item .info{flex:1 1 auto;min-width:0}
+.item h4{margin:0;font-size:15px;line-height:1.4}
+.item .price{font-size:12.5px;color:var(--muted);margin:2px 0 0}
+.item .price b{color:var(--ink)}
+.item .buy{flex:0 0 auto;padding:9px 14px;min-height:42px;font-size:13px;margin-top:0}
+.price-note{font-size:11.5px;color:var(--muted);margin:12px 0 0}
+
+footer{margin-top:26px;color:var(--muted);font-size:12px;text-align:center;line-height:1.8}
+@media (max-width:520px){
+.hero h1{font-size:29px}
+.countdown b{font-size:21px}
+.dots{gap:4px}
+.nextday .big{width:84px;min-height:84px}
+.item{flex-wrap:wrap}
+.item .buy{flex:1 1 100%}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<span class="kicker">たかし｜一人暮らしをラクに</span>
+<h1>楽天<span class="accent">お得</span>ナビ</h1>
+<p>楽天で安く買うタイミングを1画面にまとめました。セールの残り時間、「5と0のつく日」、買い回りの進み具合とおすすめ商品を、ここだけで確認できます。カレンダーは開いた月のものを自動表示します。</p>
+<div class="hero-meta"><span id="meta-today">📅 今日：読み込み中</span><span id="meta-sale">🛒 読み込み中</span><span id="meta-next">🎯 読み込み中</span></div>
+</header>
+
+<main>
+
+<article class="card sale" id="sale-card">
+<div class="label" id="sale-label">RAKUTEN SUPER SALE</div>
+<h2 id="sale-title">楽天スーパーセール開催中</h2>
+<div class="period" id="sale-period">2026年12月4日（金）20:00 〜 12月11日（金）1:59</div>
+<div class="countdown" aria-label="カウントダウン">
+<div><b id="cd-d">-</b><span>日</span></div>
+<div><b id="cd-h">-</b><span>時間</span></div>
+<div><b id="cd-m">-</b><span>分</span></div>
+<div><b id="cd-s">-</b><span>秒</span></div>
+</div>
+<p class="sale-note" id="sale-note">買い回りは「5と0のつく日」と重なる日に寄せると、ポイントの取りこぼしが減ります。</p>
+</article>
+
+<article class="card">
+<div class="nextday">
+<div class="big"><span>NEXT</span><b id="next50-num">-</b><span>5と0のつく日</span></div>
+<div>
+<h2 style="margin:0">次は <span id="next50-text">計算中</span></h2>
+<p class="sub" id="next50-sub">楽天カード利用でポイントアップの日。日用品・食品のまとめ買いはこの日に。</p>
+</div>
+</div>
+<div class="chips" id="next50-chips" aria-label="今後の5と0のつく日"></div>
+</article>
+
+<article class="card">
+<div class="cal-head"><h2 id="cal-title">お得カレンダー</h2><span class="cal-badge" id="cal-badge">今日</span></div>
+<div class="cal-grid" id="calendar" aria-label="今月のお得カレンダー"></div>
+<div class="legend">
+<span><i style="background:var(--gold)"></i>5と0のつく日（ポイントアップ）</span>
+<span><i style="background:var(--red)"></i>スーパーセール期間</span>
+<span><i style="background:var(--ink)"></i>枠線＝今日</span>
+</div>
+<p class="sub" style="margin-top:10px" id="cal-note">カレンダーは開いた時点の今月を自動表示します。「5と0のつく日」に買い物を寄せるのが基本の狙い目です。</p>
+</article>
+
+<article class="card">
+<div class="label">SHOPPING MARATHON</div>
+<h2>買い回りカウンター</h2>
+<p class="sub">買った店舗をタップで数えるだけ。10店舗でポイント倍率は最大に近づきます（1店舗1,000円以上の購入が対象）。</p>
+<div class="counter-top"><b id="shop-count">0</b><span style="font-weight:900">/ 10 店舗</span></div>
+<div class="dots" id="dots" role="group" aria-label="店舗数"></div>
+<div class="progress"><i id="progress-bar"></i></div>
+<p class="counter-msg" id="counter-msg">まだ0店舗。まずは日用品からスタート。</p>
+<div class="counter-btns">
+<button class="btn primary" id="btn-plus">＋ 1店舗買った</button>
+<button class="btn" id="btn-minus">− 戻す</button>
+<button class="btn" id="btn-reset">リセット</button>
+</div>
+</article>
+
+<div class="pr-note">このページの商品リンクは楽天アフィリエイトリンクです。各商品にも <strong>PR</strong> 表記を付けています。</div>
+
+<article class="card room">
+<div class="label">RAKUTEN ROOM</div>
+<h2>楽天ROOMでも紹介中</h2>
+<p>このナビで紹介している商品は、楽天ROOMにもまとめています。ROOMでは日々のおすすめを随時追加しているので、フォローしておくと新しい投稿を見逃しません。</p>
+<a class="buy" href="https://room.rakuten.co.jp/room_3384c5d399/items" target="_blank" rel="noopener">楽天ROOMを見る →</a>
+</article>
+
+<h2 style="font-size:20px;margin:26px 4px 0">今日のおすすめ</h2>
+
+<article class="card product">
+<div class="top">
+<div class="avatar a" aria-hidden="true">🪟</div>
+<div>
+<span class="cat">A｜住まい・省エネ</span>
+<h3><span class="pr">PR</span>ニトムズ 結露防止シート</h3>
+</div>
+</div>
+<p>冬の窓の結露対策に貼るシート。一人暮らしの部屋は換気が偏りやすく、カビ・水滴対策を先にしておくと掃除がラクになります。暖房が苦手な部屋こそ、窓まわりの冷気対策とセットで。</p>
+<a class="buy" href="https://a.r10.to/hYbP6R" target="_blank" rel="noopener sponsored">楽天で見る →</a>
+</article>
+
+<article class="card product">
+<div class="top">
+<div class="avatar b" aria-hidden="true">🐟</div>
+<div>
+<span class="cat">B｜キッチン・食品・酒</span>
+<h3><span class="pr">PR</span>出島屋 干物セット</h3>
+</div>
+</div>
+<p>焼くだけで一食が決まる干物の詰め合わせ。自炊が面倒な日の「あと一品」と、お酒のアテにちょうどいい常備食品です。冷凍庫に置いておくと、買い物に行けない日でも困りません。</p>
+<a class="buy" href="https://a.r10.to/hPVHl6" target="_blank" rel="noopener sponsored">楽天で見る →</a>
+</article>
+
+<article class="card product">
+<div class="top">
+<div class="avatar c" aria-hidden="true">⚖️</div>
+<div>
+<span class="cat">C｜ガジェット・仕事・メンズケア</span>
+<h3><span class="pr">PR</span>オムロン 体組成計</h3>
+</div>
+</div>
+<p>乗るだけで体重と体組成を記録できるタイプ。飲む日が多い一人暮らしほど、数字でゆるく見える化しておくと生活リズムを戻しやすくなります。毎日の習慣づけ用に。</p>
+<a class="buy" href="https://a.r10.to/T3ktMa" target="_blank" rel="noopener sponsored">楽天で見る →</a>
+</article>
+
+<article class="card">
+<div class="label">CATALOG</div>
+<h2>カテゴリ別おすすめ一覧</h2>
+<p class="sub">これまでThreadsで紹介してきた商品をカテゴリ別にまとめました。気になる物はセールや「5と0のつく日」に寄せて買うのがお得です。</p>
+
+<div class="catalog-cat">住まい・寒さ対策</div>
+
+<div class="item">
+<div class="info">
+<h4><span class="pr">PR</span>山善 電気敷毛布</h4>
+<p class="price">投稿時点の価格 <b>2,980円</b></p>
+</div>
+<a class="buy" href="https://a.r10.to/hFf1bK" target="_blank" rel="noopener sponsored">楽天で見る →</a>
+</div>
+
+<div class="item">
+<div class="info">
+<h4><span class="pr">PR</span>WAYSHOME 着る毛布</h4>
+<p class="price">投稿時点の価格 <b>2,980円〜</b></p>
+</div>
+<a class="buy" href="https://a.r10.to/h54MBW" target="_blank" rel="noopener sponsored">楽天で見る →</a>
+</div>
+
+<div class="item">
+<div class="info">
+<h4><span class="pr">PR</span>atRise ムートンスリッパ</h4>
+<p class="price">投稿時点の価格 <b>1,380円</b></p>
+</div>
+<a class="buy" href="https://a.r10.to/hgSwHi" target="_blank" rel="noopener sponsored">楽天で見る →</a>
+</div>
+
+<div class="catalog-cat">食品・酒</div>
+
+<div class="item">
+<div class="info">
+<h4><span class="pr">PR</span>おつまみギャラリー伊万里 柔らかおつまみ7選</h4>
+<p class="price">投稿時点の価格 <b>2,980円</b></p>
+</div>
+<a class="buy" href="https://a.r10.to/h8Q5OC" target="_blank" rel="noopener sponsored">楽天で見る →</a>
+</div>
+
+<div class="item">
+<div class="info">
+<h4><span class="pr">PR</span>あさ開 日本酒飲み比べ 300ml×5本</h4>
+<p class="price">投稿時点の価格 <b>3,990円</b></p>
+</div>
+<a class="buy" href="https://a.r10.to/h52rFg" target="_blank" rel="noopener sponsored">楽天で見る →</a>
+</div>
+
+<div class="catalog-cat">キッチン</div>
+
+<div class="item">
+<div class="info">
+<h4><span class="pr">PR</span>燕三条 水切りラック スリム</h4>
+<p class="price">投稿時点の価格 <b>3,999円</b></p>
+</div>
+<a class="buy" href="https://a.r10.to/hFNRT4" target="_blank" rel="noopener sponsored">楽天で見る →</a>
+</div>
+
+<div class="item">
+<div class="info">
+<h4><span class="pr">PR</span>レコルト プレスサンドメーカー</h4>
+<p class="price">投稿時点の価格 <b>4,950円</b></p>
+</div>
+<a class="buy" href="https://a.r10.to/h5VYsb" target="_blank" rel="noopener sponsored">楽天で見る →</a>
+</div>
+
+<div class="catalog-cat">ガジェット・メンズケア</div>
+
+<div class="item">
+<div class="info">
+<h4><span class="pr">PR</span>Anker Nano Charger (20W)</h4>
+<p class="price">価格はリンク先でご確認ください</p>
+</div>
+<a class="buy" href="https://a.r10.to/h5UGcq" target="_blank" rel="noopener sponsored">楽天で見る →</a>
+</div>
+
+<div class="item">
+<div class="info">
+<h4><span class="pr">PR</span>GERCEO 電気シェーバー</h4>
+<p class="price">投稿時点の価格 <b>2,880円〜</b></p>
+</div>
+<a class="buy" href="https://a.r10.to/h964cV" target="_blank" rel="noopener sponsored">楽天で見る →</a>
+</div>
+
+<div class="item">
+<div class="info">
+<h4><span class="pr">PR</span>SwitchBot 温湿度計プラス</h4>
+<p class="price">価格はリンク先でご確認ください</p>
+</div>
+<a class="buy" href="https://a.r10.to/henMmV" target="_blank" rel="noopener sponsored">楽天で見る →</a>
+</div>
+
+<p class="price-note">※ 価格はThreads投稿時点のものです。現在の価格・在庫は各リンク先の楽天の商品ページでご確認ください。</p>
+</article>
+
+<article class="card">
+<h2>買い回りで損しないコツ</h2>
+<ul class="points">
+<li><strong>買う順番より「日」を寄せる</strong>：急がない物は「5と0のつく日」にまとめる。</li>
+<li><strong>1店舗1,000円未満は数えない</strong>：買い回りの対象外になりやすいので、小物は他とまとめて購入。</li>
+<li><strong>エントリーを忘れない</strong>：スーパーセール／買い回り／5と0のつく日は、事前エントリーが必要なキャンペーンがあります。買う前に楽天のキャンペーンページで確認を。</li>
+<li><strong>一人暮らしの鉄板は消耗品</strong>：洗剤・水・食品ストックなど「どうせ買う物」から店舗数を稼ぐと無駄買いが減ります。</li>
+</ul>
+</article>
+</main>
+
+<footer>楽天お得ナビ｜楽天の商品リンクはアフィリエイトリンク（PR）です<br>セール・キャンペーンの内容は変更されることがあります。購入前に楽天のキャンペーンページでご確認ください。</footer>
+</div>
+
+<script>
+/* ===== Date helpers (JST) ===== */
+var DOWS=['日','月','火','水','木','金','土'];
+function jstNow(){
+  var now=new Date();
+  return new Date(now.toLocaleString('en-US',{timeZone:'Asia/Tokyo'}));
+}
+function is50(d){ return d.getDate()%5===0; }
+function fmtDate(d){ return (d.getMonth()+1)+'月'+d.getDate()+'日（'+DOWS[d.getDay()]+'）'; }
+function next50(from){
+  var t=new Date(from.getFullYear(),from.getMonth(),from.getDate());
+  while(!is50(t)){ t.setDate(t.getDate()+1); }
+  return t;
+}
+
+/* ===== Hero meta ===== */
+(function(){
+  var j=jstNow();
+  document.getElementById('meta-today').textContent='📅 今日：'+j.getFullYear()+'年'+fmtDate(j);
+  var n=next50(j);
+  var todayStart=new Date(j.getFullYear(),j.getMonth(),j.getDate());
+  var diff=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-todayStart)/86400000);
+  document.getElementById('meta-next').textContent = diff===0 ? '🎯 今日は「5と0のつく日」' : ('🎯 次の狙い目は'+fmtDate(n));
+})();
+
+/* ===== Sale / next-50 countdown ===== */
+var SALE_START=new Date('2026-12-04T20:00:00+09:00').getTime();
+var SALE_END=new Date('2026-12-11T01:59:00+09:00').getTime();
+var saleMode='';
+function pad(n){ return (n<10?'0':'')+n; }
+function setCountdown(diff){
+  if(diff<0) diff=0;
+  var d=Math.floor(diff/86400000), h=Math.floor(diff%86400000/3600000), m=Math.floor(diff%3600000/60000), s=Math.floor(diff%60000/1000);
+  document.getElementById('cd-d').textContent=d;
+  document.getElementById('cd-h').textContent=pad(h);
+  document.getElementById('cd-m').textContent=pad(m);
+  document.getElementById('cd-s').textContent=pad(s);
+}
+function setupSaleCard(mode){
+  saleMode=mode;
+  var card=document.getElementById('sale-card');
+  var label=document.getElementById('sale-label');
+  var title=document.getElementById('sale-title');
+  var period=document.getElementById('sale-period');
+  var note=document.getElementById('sale-note');
+  if(mode==='sale'){
+    card.classList.remove('next50-sale');
+    label.textContent='RAKUTEN SUPER SALE';
+    title.textContent='楽天スーパーセール開催中';
+    period.textContent='2026年12月4日（金）20:00 〜 12月11日（金）1:59';
+    note.innerHTML='終了まであと少し。買い回りは「5と0のつく日」と重なる <strong>12月10日</strong> に寄せると、ポイントの取りこぼしが減ります。';
+    document.getElementById('meta-sale').textContent='🛒 スーパーセール開催中';
+  }else{
+    var j=jstNow();
+    var n=next50(j);
+    var diffDays=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(j.getFullYear(),j.getMonth(),j.getDate()))/86400000);
+    card.classList.add('next50-sale');
+    label.textContent='NEXT POINT-UP DAY';
+    title.textContent = diffDays===0 ? '今日は「5と0のつく日」' : '次の「5と0のつく日」まで';
+    period.textContent = '次のポイントアップ日：'+n.getFullYear()+'年'+fmtDate(n)+(diffDays===0?'（今日）':'（あと'+diffDays+'日）');
+    note.textContent = diffDays===0 ? '今日が楽天カード利用でポイントアップの日です。日用品・食品のまとめ買いは今日中に。' : '楽天カード利用でポイントアップの日。日用品・食品のまとめ買いはこの日に寄せましょう。セール情報は開催が決まり次第ここに表示します。';
+    document.getElementById('meta-sale').textContent = diffDays===0 ? '🎯 今日は「5と0のつく日」' : '🛒 次のポイントアップ日は'+fmtDate(n);
+  }
+}
+function next50TargetMs(){
+  var j=jstNow();
+  var todayStartJst=new Date(j.getFullYear(),j.getMonth(),j.getDate());
+  var n=next50(j);
+  var targetJst=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  if(targetJst.getTime()===todayStartJst.getTime()){
+    targetJst=new Date(n.getFullYear(),n.getMonth(),n.getDate(),23,59,59);
+  }
+  return Date.UTC(targetJst.getFullYear(),targetJst.getMonth(),targetJst.getDate(),targetJst.getHours(),targetJst.getMinutes(),targetJst.getSeconds()) - 9*3600000;
+}
+function tick(){
+  var nowMs=Date.now();
+  var inSale = nowMs>=SALE_START && nowMs<SALE_END;
+  var mode = inSale ? 'sale' : 'next50';
+  if(mode!==saleMode) setupSaleCard(mode);
+  if(mode==='sale'){ setCountdown(SALE_END-nowMs); }
+  else{ setCountdown(next50TargetMs()-nowMs); }
+}
+setupSaleCard(Date.now()>=SALE_START && Date.now()<SALE_END ? 'sale' : 'next50');
+tick(); setInterval(tick,1000);
+
+/* ===== Next 5-and-0 day card + upcoming chips ===== */
+(function(){
+  var j=jstNow();
+  var todayStart=new Date(j.getFullYear(),j.getMonth(),j.getDate());
+  var n=next50(j);
+  var diffDays=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-todayStart)/86400000);
+  document.getElementById('next50-num').textContent=n.getDate();
+  document.getElementById('next50-text').textContent=fmtDate(n)+(diffDays===0?'（今日）':'');
+  document.getElementById('next50-sub').textContent = diffDays===0
+    ? '今日が「5と0のつく日」です。楽天カード利用でポイントアップの日。日用品・食品のまとめ買いは今日中に。'
+    : ('あと'+diffDays+'日。楽天カード利用でポイントアップの日。日用品・食品のまとめ買いはこの日に。');
+  var chips='';
+  var probe=new Date(todayStart);
+  for(var k=0;k<5;k++){
+    probe=next50(probe);
+    var dd=Math.round((new Date(probe.getFullYear(),probe.getMonth(),probe.getDate())-todayStart)/86400000);
+    var lbl=(probe.getMonth()+1)+'/'+probe.getDate()+' '+DOWS[probe.getDay()];
+    chips+='<span class="chip'+(k===0?' hot':'')+'">'+lbl+(dd===0?'（今日）':'')+'</span>';
+    probe.setDate(probe.getDate()+1);
+  }
+  document.getElementById('next50-chips').innerHTML=chips;
+})();
+
+/* ===== Dynamic calendar: current JST month ===== */
+(function(){
+  var j=jstNow();
+  var year=j.getFullYear(), month=j.getMonth(), today=j.getDate();
+  document.getElementById('cal-title').textContent=year+'年'+(month+1)+'月 お得カレンダー';
+  document.getElementById('cal-badge').textContent='今日 '+(month+1)+'/'+today;
+  var saleDays={};
+  if(year===2026 && month===11){ for(var sd=4; sd<=11; sd++) saleDays[sd]=true; }
+  var grid=document.getElementById('calendar');
+  var html='';
+  DOWS.forEach(function(d){ html+='<div class="dow">'+d+'</div>'; });
+  var firstDow=new Date(year,month,1).getDay();
+  var lastDay=new Date(year,month+1,0).getDate();
+  for(var i=0;i<firstDow;i++){ html+='<div class="day empty"></div>'; }
+  for(var day=1; day<=lastDay; day++){
+    var cls='day';
+    var isSale=!!saleDays[day];
+    var fifty=(day%5===0);
+    if(isSale) cls+=' is-sale';
+    else if(fifty) cls+=' is-50';
+    if(day===today) cls+=' is-today';
+    var tag='';
+    if(year===2026 && month===11 && day===4) tag='<small>20時〜</small>';
+    else if(year===2026 && month===11 && day===11) tag='<small>〜1:59</small>';
+    else if(fifty) tag='<small>5と0</small>';
+    html+='<div class="'+cls+'"><span>'+day+'</span>'+tag+'</div>';
+  }
+  grid.innerHTML=html;
+  var n=next50(j);
+  var diffDays=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(year,month,today))/86400000);
+  var note='カレンダーは開いた時点の今月を自動表示します。';
+  if(year===2026 && month===11){
+    note+='狙い目は <strong>12月10日</strong>：セール最終盤 × 5と0のつく日 × 買い回りの3つが重なります。';
+  }else if(diffDays===0){
+    note+='今日が「5と0のつく日」です。まとめ買いは今日中に。';
+  }else{
+    note+='次の「5と0のつく日」は <strong>'+fmtDate(n)+'（あと'+diffDays+'日）</strong>。買い物はこの日に寄せるのが基本です。';
+  }
+  document.getElementById('cal-note').innerHTML=note;
+})();
+
+/* ===== Kaimawari counter (in-memory only) ===== */
+var shopCount=0;
+var dotsEl=document.getElementById('dots');
+for(var di=1; di<=10; di++){
+  var b=document.createElement('button');
+  b.className='dot'; b.textContent=di; b.setAttribute('aria-label', di+'店舗目に設定');
+  (function(n){ b.addEventListener('click',function(){ shopCount = (shopCount===n? n-1: n); renderCounter(); }); })(di);
+  dotsEl.appendChild(b);
+}
+var msgs=['まだ0店舗。まずは日用品からスタート。','1店舗。ここから買い回りが始まります。','2店舗。消耗品をもう1つ足すと効率アップ。','3店舗。食品ストック系が店舗数を稼ぎやすいです。','4店舗。半分が見えてきました。','5店舗で折り返し。あと半分です。','6店舗。買い忘れリストをチェック。','7店舗。重い物・かさばる物はネットがラク。','8店舗。あと2店舗で最大クラス。','9店舗。あと1店舗！1,000円以上の「どうせ買う物」で締めましょう。','10店舗達成！ポイント倍率は最大クラスです。無理な追加購入はここまで。'];
+function renderCounter(){
+  document.getElementById('shop-count').textContent=shopCount;
+  document.getElementById('progress-bar').style.width=(shopCount*10)+'%';
+  document.getElementById('counter-msg').textContent=msgs[shopCount];
+  var dots=dotsEl.children;
+  for(var i=0;i<dots.length;i++){ dots[i].classList.toggle('on', i<shopCount); }
+}
+document.getElementById('btn-plus').addEventListener('click',function(){ if(shopCount<10) shopCount++; renderCounter(); });
+document.getElementById('btn-minus').addEventListener('click',function(){ if(shopCount>0) shopCount--; renderCounter(); });
+document.getElementById('btn-reset').addEventListener('click',function(){ shopCount=0; renderCounter(); });
+renderCounter();
+</script>
+</body>
+</html>
